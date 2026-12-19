@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nimbus — Drop-in login for your apps</title>
+<meta name="description" content="Nimbus is a self-hosted login service: registration, federated login, two-factor authentication, and user management, ready to sit in front of any application." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<div class="landing">
+
+  <header class="landing-nav">
+    <div class="landing-nav__brand">
+      <span class="auth-brand__mark">N</span>
+      <span class="auth-brand__name">Nimbus</span>
+    </div>
+    <nav class="landing-nav__links">
+      <a href="#features">Features</a>
+      <a href="#shared-login">Use with your apps</a>
+    </nav>
+    <div class="landing-nav__actions">
+      <a href="/app" class="btn btn--ghost">Sign in</a>
+      <a href="/app?view=register" class="btn btn--primary">Get started</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__text">
+        <span class="eyebrow">Self-hosted login service</span>
+        <h1>One login system.<br />Every app you build.</h1>
+        <p class="hero__lede">
+          Nimbus handles registration, sign-in, federated login with Google and GitHub,
+          two-factor authentication, and user management — so your other applications
+          don't have to. Point them here, and let people log in once.
+        </p>
+        <div class="hero__cta">
+          <a href="/app?view=register" class="btn btn--primary btn--lg">Create a free account</a>
+          <a href="/app" class="btn btn--secondary btn--lg">Sign in</a>
+        </div>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="mock-window">
+          <div class="mock-window__bar">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="mock-window__body">
+            <div class="mock-row">
+              <span class="mock-avatar" style="background:#3454D1">AK</span>
+              <div class="mock-lines"><div></div><div class="short"></div></div>
+              <span class="pill pill--admin">admin</span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-avatar" style="background:#7C3AED">JR</span>
+              <div class="mock-lines"><div></div><div class="short"></div></div>
+              <span class="pill pill--user">user</span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-avatar" style="background:#0EA5A0">SL</span>
+              <div class="mock-lines"><div></div><div class="short"></div></div>
+              <span class="pill pill--active">active</span>
+            </div>
+            <div class="mock-row is-faint">
+              <span class="mock-avatar" style="background:#DB6E2C">MT</span>
+              <div class="mock-lines"><div></div><div class="short"></div></div>
+              <span class="pill pill--neutral">2FA on</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="logos-band">
+      <span>Built for teams running more than one app</span>
+    </section>
+
+    <section class="features" id="features">
+      <h2>Everything a login screen needs</h2>
+      <p class="section-lede">Nothing you have to re-build for the next project.</p>
+
+      <div class="features__grid">
+        <article class="feature-card">
+          <div class="feature-card__icon">◆</div>
+          <h3>Federated login</h3>
+          <p>Google and GitHub sign-in out of the box, alongside regular email and password accounts.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-card__icon">◆</div>
+          <h3>Two-factor authentication</h3>
+          <p>TOTP-based 2FA compatible with any authenticator app, plus one-time backup codes.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-card__icon">◆</div>
+          <h3>Full user management</h3>
+          <p>An admin dashboard to create, edit, search, and remove accounts, with role-based access.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-card__icon">◆</div>
+          <h3>Built to be shared</h3>
+          <p>A token-verification endpoint and redirect-based login flow let any app — in any language — use this as its login screen.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta-band" id="shared-login">
+      <div class="cta-band__text">
+        <h2>Use it as the login screen for all your apps</h2>
+        <p>
+          Send people to <code>/app?redirect=your-app-callback-url</code>, and Nimbus sends
+          them back with a token once they've signed in. Your app verifies that token with a
+          single call to <code>/api/auth/verify</code> — no shared secrets, no reimplementing
+          auth in every project.
+        </p>
+      </div>
+      <a href="/app" class="btn btn--primary btn--lg">Try it now</a>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-nav__brand">
+      <span class="auth-brand__mark">N</span>
+      <span class="auth-brand__name">Nimbus</span>
+    </div>
+    <span class="landing-footer__note">Self-hosted identity &amp; session service.</span>
+  </footer>
+
+</div>
+
+</body>
+</html>

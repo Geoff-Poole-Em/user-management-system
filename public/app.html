@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nimbus — User Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ================= AUTH (logged out) ================= -->
+<div id="auth-screen" class="auth-screen">
+  <a href="/" class="auth-screen__home-link">← Back to home</a>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-brand__mark">N</span>
+      <span class="auth-brand__name">Nimbus</span>
+    </div>
+
+    <div class="auth-tabs" id="auth-tabs">
+      <button class="auth-tab is-active" data-goto="login">Sign in</button>
+      <button class="auth-tab" data-goto="register">Create account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <section id="view-login" class="view">
+      <form id="form-login" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+        <div class="form-error" id="login-error"></div>
+        <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+
+      <div class="oauth-row">
+        <a class="btn btn--oauth" href="/api/auth/google"><span class="oauth-dot"></span>Google</a>
+        <a class="btn btn--oauth" href="/api/auth/github"><span class="oauth-dot"></span>GitHub</a>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="view-register" class="view" hidden>
+      <form id="form-register" novalidate>
+        <label class="field">
+          <span>Name</span>
+          <input type="text" name="name" autocomplete="name" required />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" autocomplete="new-password" minlength="8" required />
+          <small>At least 8 characters.</small>
+        </label>
+        <div class="form-error" id="register-error"></div>
+        <button type="submit" class="btn btn--primary btn--block">Create account</button>
+      </form>
+    </section>
+
+    <!-- 2FA CHALLENGE -->
+    <section id="view-2fa-challenge" class="view" hidden>
+      <p class="auth-hint">Enter the 6-digit code from your authenticator app, or a backup code.</p>
+      <form id="form-2fa-challenge" novalidate>
+        <label class="field">
+          <span>Code</span>
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required />
+        </label>
+        <div class="form-error" id="challenge-error"></div>
+        <button type="submit" class="btn btn--primary btn--block">Confirm code</button>
+      </form>
+      <p class="switch"><a href="#" data-goto="login">Cancel and start over</a></p>
+    </section>
+  </div>
+</div>
+
+<!-- ================= APP SHELL (logged in) ================= -->
+<div id="app-shell" class="shell" hidden>
+
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <span class="auth-brand__mark">N</span>
+      <span class="auth-brand__name">Nimbus</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav__item is-active" data-view="profile">
+        <span class="nav__icon">◆</span> My profile
+      </button>
+      <button class="nav__item" data-view="security">
+        <span class="nav__icon">◆</span> Security
+      </button>
+      <button class="nav__item" data-view="users" id="nav-users" hidden>
+        <span class="nav__icon">◆</span> Users
+      </button>
+    </nav>
+
+    <button class="sidebar__logout" id="btn-logout-all">Sign out of all sessions</button>
+  </aside>
+
+  <div class="shell__main">
+    <header class="topbar">
+      <div class="topbar__title" id="topbar-title">My profile</div>
+      <div class="topbar__user">
+        <span class="avatar" id="topbar-avatar">–</span>
+        <div class="topbar__user-text">
+          <div class="topbar__user-name" id="topbar-name">—</div>
+          <div class="topbar__user-role" id="topbar-role">—</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- PROFILE VIEW -->
+      <section id="view-profile" class="page">
+        <div class="page__card">
+          <h2>Account details</h2>
+          <p class="page__lede">Update your name, email, or password.</p>
+          <form id="form-profile" novalidate>
+            <div class="grid-2">
+              <label class="field">
+                <span>Name</span>
+                <input type="text" name="name" required />
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="email" name="email" required />
+              </label>
+            </div>
+            <label class="field">
+              <span>New password <em>(leave blank to keep current)</em></span>
+              <input type="password" name="password" autocomplete="new-password" minlength="8" />
+            </label>
+            <div class="form-error" id="profile-error"></div>
+            <div class="form-success" id="profile-success"></div>
+            <button type="submit" class="btn btn--primary">Save changes</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SECURITY VIEW -->
+      <section id="view-security" class="page" hidden>
+        <div class="page__card">
+          <h2>Two-factor authentication</h2>
+          <p class="page__lede">Add a second step to sign-in using an authenticator app.</p>
+
+          <div class="status-row">
+            <span class="pill" id="security-2fa-pill">Not enabled</span>
+            <button id="btn-open-2fa-setup" class="btn btn--secondary">Set up two-factor</button>
+            <button id="btn-disable-2fa" class="btn btn--ghost" hidden>Turn off two-factor</button>
+          </div>
+
+          <div id="security-2fa-setup" class="setup-block" hidden>
+            <p class="page__lede">Scan with Google Authenticator, Authy, or 1Password, then enter the code it shows.</p>
+            <div class="qr-wrap">
+              <img id="qr-image" alt="Two-factor setup QR code" />
+              <div class="qr-key">
+                <span>Manual entry key</span>
+                <code id="qr-manual-key">—</code>
+              </div>
+            </div>
+            <form id="form-2fa-verify" novalidate>
+              <label class="field">
+                <span>6-digit code</span>
+                <input type="text" name="code" inputmode="numeric" placeholder="123456" required />
+              </label>
+              <div class="form-error" id="setup-error"></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Enable two-factor</button>
+                <button type="button" id="btn-cancel-2fa-setup" class="btn btn--ghost">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="security-backup-codes" class="setup-block" hidden>
+            <p class="page__lede">Each code works once, if you lose access to your authenticator app. Save them somewhere safe — they won't be shown again.</p>
+            <div class="codes-grid" id="backup-codes-grid"></div>
+            <button id="btn-backup-done" class="btn btn--primary">I've saved these codes</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- USERS VIEW (admin only) -->
+      <section id="view-users" class="page" hidden>
+        <div class="page__toolbar">
+          <input type="search" id="users-search" placeholder="Search by name or email…" class="search-input" />
+          <button id="btn-open-create-user" class="btn btn--primary">+ New user</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>2FA</th>
+                <th>Joined</th>
+                <th aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <!-- rows injected by app.js -->
+            </tbody>
+          </table>
+          <div id="users-empty" class="table-empty" hidden>No users match your search.</div>
+        </div>
+
+        <div class="pagination" id="users-pagination"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<div class="modal-backdrop" id="modal-create-user" hidden>
+  <div class="modal">
+    <div class="modal__header">
+      <h3>Create user</h3>
+      <button class="modal__close" data-close-modal>&times;</button>
+    </div>
+    <form id="form-create-user" novalidate>
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" required />
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" required />
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" minlength="8" required />
+        <small>At least 8 characters.</small>
+      </label>
+      <label class="field">
+        <span>Role</span>
+        <select name="role">
+          <option value="user" selected>User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+      <div class="form-error" id="create-user-error"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Create user</button>
+        <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-edit-user" hidden>
+  <div class="modal">
+    <div class="modal__header">
+      <h3>Edit user</h3>
+      <button class="modal__close" data-close-modal>&times;</button>
+    </div>
+    <form id="form-edit-user" novalidate>
+      <input type="hidden" name="id" />
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" required />
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" required />
+      </label>
+      <label class="field">
+        <span>New password <em>(leave blank to keep current)</em></span>
+        <input type="password" name="password" minlength="8" />
+      </label>
+      <div class="grid-2">
+        <label class="field">
+          <span>Role</span>
+          <select name="role">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <label class="field field--checkbox">
+          <input type="checkbox" name="isActive" />
+          <span>Account active</span>
+        </label>
+      </div>
+      <div class="form-error" id="edit-user-error"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Save changes</button>
+        <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-delete-user" hidden>
+  <div class="modal modal--sm">
+    <div class="modal__header">
+      <h3>Delete user</h3>
+      <button class="modal__close" data-close-modal>&times;</button>
+    </div>
+    <p class="page__lede">Are you sure you want to delete <strong id="delete-user-name">this user</strong>? This can't be undone.</p>
+    <div class="form-error" id="delete-user-error"></div>
+    <div class="form-actions">
+      <button type="button" id="btn-confirm-delete" class="btn btn--danger">Delete user</button>
+      <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

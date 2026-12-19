@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  Example: a button in a DIFFERENT application that sends the user to Nimbus
+  to log in, then receives them back on this page with tokens attached.
+
+  1. The user clicks "Log in", which sends them to:
+       {NIMBUS_URL}/app?redirect={THIS_PAGE_URL}
+     (redirect must be on Nimbus's ALLOWED_REDIRECT_URIS allow-list)
+
+  2. After logging in (locally, via Google, or via GitHub), Nimbus redirects
+     the browser back to:
+       {THIS_PAGE_URL}?accessToken=...&refreshToken=...
+
+  3. This page's script below picks up those tokens and stores them for its
+     own use — from then on, it calls its own backend with
+     Authorization: Bearer <accessToken>, and that backend verifies the
+     token using requireNimbusAuth.js (see the other file in this folder).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Example app using Nimbus for login</title>
+</head>
+<body>
+  <h1>Example App</h1>
+  <div id="logged-out">
+    <p>You're not logged in.</p>
+    <button id="login-btn">Log in with Nimbus</button>
+  </div>
+  <div id="logged-in" hidden>
+    <p>Logged in. Access token stored — use it to call your own API.</p>
+  </div>
+
+  <script>
+    const NIMBUS_URL = 'http://localhost:3000'; // point this at your running Nimbus instance
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('accessToken') && params.get('refreshToken')) {
+      localStorage.setItem('accessToken', params.get('accessToken'));
+      localStorage.setItem('refreshToken', params.get('refreshToken'));
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    if (localStorage.getItem('accessToken')) {
+      document.getElementById('logged-out').hidden = true;
+      document.getElementById('logged-in').hidden = false;
+    } else {
+      document.getElementById('login-btn').addEventListener('click', () => {
+        const here = window.location.origin + window.location.pathname;
+        window.location.href = `${NIMBUS_URL}/app?redirect=${encodeURIComponent(here)}`;
+      });
+    }
+  </script>
+</body>
+</html>
